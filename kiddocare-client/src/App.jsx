@@ -13,7 +13,7 @@ const AUTH_KEY = 'kiddocare_parent_user_v1';
 const DATA_KEY = 'kiddocare_dashboard_data_v1';
 const SYNC_TARGET_KEY = 'kiddocare_next_sync_at_v1';
 const AUTOPILOT_KEY = 'kiddocare_autopilot_v1';
-const API_URL = 'http://localhost:5005/api';
+const API_URL = 'https://<your-render-service>.onrender.com/api';
 
 const ALL_STANDARDS = [
   'Nursery',
@@ -319,7 +319,6 @@ const getDaysUntil = (dateStr) => {
   return Math.round((target - today) / 86400000);
 };
 
-// Compress uploaded or captured photo so multiple photos fit safely in localStorage & MongoDB
 const compressImageSource = (imgElementOrSrc) =>
   new Promise((resolve, reject) => {
     const processImg = (img) => {
@@ -369,7 +368,6 @@ const compressImageFile = (file) =>
   });
 
 export default function App() {
-  // Parent Auth State
   const [parent, setParent] = useState(() => {
     const saved = localStorage.getItem(AUTH_KEY);
     return saved ? JSON.parse(saved) : null;
@@ -379,7 +377,6 @@ export default function App() {
   const [authError, setAuthError] = useState('');
   const [authLoading, setAuthLoading] = useState(false);
 
-  // App State
   const [data, setData] = useState(() => {
     try {
       const saved = localStorage.getItem(DATA_KEY);
@@ -415,7 +412,6 @@ export default function App() {
   const [feedStage, setFeedStage] = useState('0-6');
   const [diaperStage, setDiaperStage] = useState('0-3');
 
-  // Persistent 10-Minute Auto-Sync Timer
   const [nowTick, setNowTick] = useState(Date.now());
   const [autoPilot, setAutoPilot] = useState(() => {
     const saved = localStorage.getItem(AUTOPILOT_KEY);
@@ -432,7 +428,6 @@ export default function App() {
     Math.max(0, Math.ceil((nextSyncAt - Date.now()) / 1000))
   );
 
-  // Modals
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [showSosModal, setShowSosModal] = useState(false);
   const [showCareGuide, setShowCareGuide] = useState(false);
@@ -446,14 +441,12 @@ export default function App() {
     doctorPhone: data.doctorPhone
   });
 
-  // Live Camera Refs & State
   const [cameraOpen, setCameraOpen] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const isRemoteSyncRef = useRef(false);
 
-  // Forms & Tools
   const [medForm, setMedForm] = useState({
     name: 'Paracetamol Syrup',
     form: 'Syrup (ml)',
@@ -473,7 +466,6 @@ export default function App() {
   });
   const [compressingPhoto, setCompressingPhoto] = useState(false);
 
-  // Achievements State
   const [achievementFilter, setAchievementFilter] = useState('ALL');
   const [achievementForm, setAchievementForm] = useState({
     title: '',
@@ -484,7 +476,6 @@ export default function App() {
     photoData: ''
   });
 
-  // School Reports & Academics State
   const [standardFilter, setStandardFilter] = useState('ALL');
   const [reportForm, setReportForm] = useState({
     standard: 'Standard 1',
@@ -539,7 +530,6 @@ export default function App() {
   const [cryMatch, setCryMatch] = useState(null);
   const [tempAlert, setTempAlert] = useState(null);
 
-  // ==================== MONGODB MULTI-DEVICE AUTO-PUSH & AUTO-PULL ====================
   useEffect(() => {
     try {
       localStorage.setItem(DATA_KEY, JSON.stringify(data));
@@ -645,7 +635,6 @@ export default function App() {
     setCompressingPhoto(false);
   };
 
-  // Built-in Alarm Beep Sound
   const playAlertSound = (type) => {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -667,7 +656,6 @@ export default function App() {
     }
   };
 
-  // Helpers
   const latestTemp = data.temps[data.temps.length - 1];
   const formatTemp = (f) => (unit === 'F' ? `${f.toFixed(1)}°F` : `${(((f - 32) * 5) / 9).toFixed(1)}°C`);
 
@@ -684,7 +672,6 @@ export default function App() {
     return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
   };
 
-  // Live Sleep, Feed & Diaper Countdown Calculations
   const sleepElapsedText = formatDurationMins(nowTick - (data.sleepChangedAt || nowTick));
 
   const feedElapsedMins = Math.max(0, Math.floor((nowTick - (data.lastFeedAt || nowTick)) / 60000));
@@ -708,7 +695,6 @@ export default function App() {
       ? `Air left: ${diaperRemainingMins}m`
       : `Check in ${formatDurationMins(diaperRemainingMins * 60000)}`;
 
-  // Fever Care Guide Report Layout & Download
   const getFeverGuideText = () => {
     const reading = formatTemp(latestTemp.val);
     const now = new Date().toLocaleString('en-IN');
@@ -798,7 +784,6 @@ export default function App() {
     return () => clearInterval(timer);
   }, [autoPilot, parent, nextSyncAt, data.alerts.temp]);
 
-  // MongoDB Auth Handler
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthError('');
@@ -852,7 +837,7 @@ export default function App() {
         }
       }
     } catch {
-      setAuthError('Cannot reach Sync Server (http://localhost:5000). Start MongoDB & node server.js!');
+      setAuthError('Cannot reach Sync Server! Check API_URL and ensure backend is running.');
     }
     setAuthLoading(false);
   };
@@ -863,7 +848,6 @@ export default function App() {
     setParent(null);
   };
 
-  // Profile Save
   const openProfileEdit = () => {
     setProfileDraft({
       childName: data.childName,
@@ -921,7 +905,6 @@ export default function App() {
     setNowTick(Date.now());
   };
 
-  // Smart Diaper & Langot Logger
   const logDiaper = (kind, note = '') => {
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const isCloth = kind.toLowerCase().includes('cloth');
@@ -993,7 +976,6 @@ export default function App() {
     setVaccineForm({ name: '', due: '' });
   };
 
-  // Memories Photo Upload & Save Handlers
   const handlePhotoSelect = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1044,7 +1026,6 @@ export default function App() {
     if (selectedMemory?.id === id) setSelectedMemory(null);
   };
 
-  // ==================== BABY ACHIEVEMENTS HANDLERS ====================
   const handleAchievementPhotoUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -1119,7 +1100,6 @@ export default function App() {
     }));
   };
 
-  // ==================== SCHOOL REPORTS & ACADEMICS HANDLERS ====================
   const updateReportSubject = (id, field, value) => {
     setReportForm((prev) => ({
       ...prev,
@@ -1288,7 +1268,6 @@ ${rows}
     URL.revokeObjectURL(url);
   };
 
-  // Exam Timetable Handlers
   const handleAddExam = (e) => {
     e.preventDefault();
     if (!examForm.subject.trim()) return;
@@ -1312,7 +1291,6 @@ ${rows}
     setData((prev) => ({ ...prev, exams: prev.exams.filter((x) => x.id !== id) }));
   };
 
-  // Homework Handlers
   const handleAddHomework = (e) => {
     e.preventDefault();
     if (!hwForm.task.trim()) return;
@@ -1343,7 +1321,6 @@ ${rows}
     setData((prev) => ({ ...prev, homeworks: prev.homeworks.filter((h) => h.id !== id) }));
   };
 
-  // Teacher & PTM Handlers
   const handleAddTeacher = (e) => {
     e.preventDefault();
     if (!teacherForm.name.trim()) return;
@@ -1388,7 +1365,6 @@ ${rows}
     setData((prev) => ({ ...prev, ptmNotes: prev.ptmNotes.filter((p) => p.id !== id) }));
   };
 
-  // Weekly Timetable & Fee Handlers
   const handleAddTimetable = (e) => {
     e.preventDefault();
     if (!ttForm.activity.trim()) return;
@@ -1502,7 +1478,6 @@ ${rows}
     rec.start();
   };
 
-  // ==================== PARENT LOGIN SCREEN ====================
   if (!parent) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-950 flex items-center justify-center p-4">
@@ -1602,7 +1577,6 @@ ${rows}
     );
   }
 
-  // ==================== MAIN DASHBOARD ====================
   const vaccinesDone = data.vaccines.filter((v) => v.done).length;
   const vaccinePct = data.vaccines.length ? Math.round((vaccinesDone / data.vaccines.length) * 100) : 0;
   const milestonesDone = data.milestones.filter((m) => m.done).length;
@@ -1647,7 +1621,6 @@ ${rows}
 
   return (
     <div className="min-h-screen print:min-h-0 bg-slate-100 print:bg-white text-slate-800 flex flex-col md:flex-row print:block">
-      {/* ==================== PRINT STYLES FOR PERFECT DOCTOR PDF ==================== */}
       <style>{`
         @media print {
           * {
@@ -1666,7 +1639,6 @@ ${rows}
         }
       `}</style>
 
-      {/* ==================== MOBILE TOP HEADER (< md) ==================== */}
       <div className="md:hidden bg-indigo-950 text-white sticky top-0 z-30 shadow-md print:hidden">
         <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -1741,7 +1713,6 @@ ${rows}
         )}
       </div>
 
-      {/* ==================== DESKTOP STICKY LEFT SIDEBAR (md+) ==================== */}
       <aside className="hidden md:flex md:w-64 md:sticky md:top-0 md:h-screen md:overflow-y-auto bg-indigo-950 text-white flex-col justify-between shrink-0 print:hidden">
         <div className="p-5 space-y-5">
           <div className="flex items-center gap-3">
@@ -1807,9 +1778,7 @@ ${rows}
         </div>
       </aside>
 
-      {/* ==================== RIGHT MAIN WORKSPACE ==================== */}
       <div className="flex-1 flex flex-col min-w-0 overflow-x-clip pb-20 md:pb-10 print:pb-0">
-        {/* PRINT-ONLY OFFICIAL DOCTOR REPORT HEADER */}
         <div className="hidden print:flex items-center justify-between border-b-2 border-indigo-900 pb-3 mb-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
@@ -1884,7 +1853,6 @@ ${rows}
         </header>
 
         <main className="max-w-5xl w-full mx-auto p-3 sm:p-4 md:p-6 print:p-0 space-y-4 sm:space-y-5 print:space-y-3">
-          {/* LIVE TEMPERATURE ALERT BANNER */}
           {tempAlert && (
             <div
               className={`rounded-2xl p-4 shadow-lg border flex flex-wrap items-center justify-between gap-3 animate-pulse print:hidden ${
@@ -1920,7 +1888,6 @@ ${rows}
             </div>
           )}
 
-          {/* LIVE DIAPER / LANGOT REMINDER BANNER */}
           {isDiaperDue && (
             <div className="rounded-2xl p-3.5 bg-amber-50 border border-amber-300 shadow-sm flex flex-wrap items-center justify-between gap-3 print:hidden">
               <div className="text-xs">
@@ -1948,7 +1915,6 @@ ${rows}
             </div>
           )}
 
-          {/* Alert Toggles Strip */}
           <section className="bg-white rounded-2xl px-3.5 sm:px-4 py-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-semibold print:hidden">
             <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <span className="text-slate-500">Alerts:</span>
@@ -1976,12 +1942,9 @@ ${rows}
             </span>
           </section>
 
-          {/* ==================== TAB 1: BALANCED 2-COLUMN DASHBOARD ==================== */}
           {activeTab === 'dashboard' && (
             <div className="grid lg:grid-cols-12 gap-4 sm:gap-5 items-start print:block print:space-y-3">
-              {/* LEFT COLUMN (7 cols) */}
               <div className="lg:col-span-7 space-y-4 sm:space-y-5 print:space-y-3">
-                {/* 1. Thermal Biometrics Card */}
                 <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4 break-inside-avoid">
                   <div className="flex justify-between items-center">
                     <h2 className="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
@@ -2030,7 +1993,6 @@ ${rows}
                   </div>
                 </div>
 
-                {/* 2. 3 SMART STATUS CARDS */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-3 break-inside-avoid">
                   <div className="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-1">
                     <p className="text-[10px] font-bold text-slate-400 uppercase">Sleep State (Live)</p>
@@ -2063,7 +2025,6 @@ ${rows}
                   </div>
                 </div>
 
-                {/* 3. Temperature History Bar Graph (Print-Proof Bars) */}
                 <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4 break-inside-avoid">
                   <div className="flex justify-between items-center">
                     <div>
@@ -2112,7 +2073,6 @@ ${rows}
                   </div>
                 </div>
 
-                {/* 4. SMART DIAPER & LANGOT CARE HUB */}
                 <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3.5 break-inside-avoid">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
@@ -2178,9 +2138,7 @@ ${rows}
                 </div>
               </div>
 
-              {/* RIGHT COLUMN (5 cols) */}
               <div className="lg:col-span-5 space-y-4 sm:space-y-5 print:space-y-3">
-                {/* Gradient Indigo Daily Report Card */}
                 <div
                   style={{ backgroundColor: '#1e1b4b', color: '#ffffff' }}
                   className="bg-gradient-to-br from-indigo-900 to-sky-900 text-white rounded-2xl p-4 sm:p-5 shadow-md space-y-3 break-inside-avoid"
@@ -2199,7 +2157,6 @@ ${rows}
                   </div>
                 </div>
 
-                {/* Medicine & Syrup Schedule */}
                 <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3.5 break-inside-avoid">
                   <div className="flex justify-between items-center">
                     <h3 className="font-bold text-sm flex items-center gap-1.5">
@@ -2288,7 +2245,6 @@ ${rows}
                   </div>
                 </div>
 
-                {/* Feeding & Age-Smart Guide */}
                 <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-3 break-inside-avoid">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="font-bold text-sm">Feeding & Age-Smart Guide</h3>
@@ -2345,7 +2301,6 @@ ${rows}
             </div>
           )}
 
-          {/* ==================== TAB 2: COMPLETE SCHOOL & ACADEMIC HUB ==================== */}
           {activeTab === 'school' && (
             <div className="space-y-4 sm:space-y-5">
               <div className="bg-white rounded-2xl p-2.5 sm:p-3 shadow-sm border border-slate-200 flex flex-wrap gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold print:hidden">
@@ -3192,7 +3147,6 @@ ${rows}
             </div>
           )}
 
-          {/* ==================== TAB 3: BABY & CHILD ACHIEVEMENTS ==================== */}
           {activeTab === 'achievements' && (
             <div className="space-y-4 sm:space-y-5">
               <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4 print:hidden">
@@ -3393,7 +3347,6 @@ ${rows}
             </div>
           )}
 
-          {/* ==================== TAB 4: BABY MEMORIES GALLERY (UPLOAD + LIVE CAMERA) ==================== */}
           {activeTab === 'memories' && (
             <div className="space-y-4 sm:space-y-5">
               <div className="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4 print:hidden">
@@ -3558,7 +3511,6 @@ ${rows}
             </div>
           )}
 
-          {/* ==================== TAB 5: CRY TRANSLATOR ==================== */}
           {activeTab === 'cry' && (
             <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 max-w-xl mx-auto text-center space-y-4">
               <Volume2 className="w-10 h-10 text-indigo-600 mx-auto" />
@@ -3585,7 +3537,6 @@ ${rows}
             </div>
           )}
 
-          {/* ==================== TAB 6: GROWTH & MILESTONES ==================== */}
           {activeTab === 'milestones' && (
             <div className="grid md:grid-cols-12 gap-4 sm:gap-5">
               <div className="md:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 space-y-4 break-inside-avoid">
@@ -3700,7 +3651,6 @@ ${rows}
             </div>
           )}
 
-          {/* ==================== TAB 7: DAILY LOGS ==================== */}
           {activeTab === 'logs' && (
             <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-3">
               <h2 className="font-bold text-base flex items-center gap-2"><Clock className="w-5 h-5 text-sky-600" /> Daily Activity Logs</h2>
@@ -3713,7 +3663,6 @@ ${rows}
             </div>
           )}
 
-          {/* ==================== TAB 8: VACCINATIONS ==================== */}
           {activeTab === 'vaccines' && (
             <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200 space-y-4">
               <div className="flex flex-wrap justify-between items-center gap-2">
@@ -3770,7 +3719,6 @@ ${rows}
         </main>
       </div>
 
-      {/* ==================== MOBILE STICKY BOTTOM NAV BAR (< md) ==================== */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-indigo-950 border-t border-indigo-800 px-1 py-1.5 flex items-center justify-between overflow-x-auto print:hidden">
         {NAV_ITEMS.map(({ id, short, icon: Icon }) => (
           <button
@@ -3786,7 +3734,6 @@ ${rows}
         ))}
       </nav>
 
-      {/* ==================== MODAL 1: EDIT BABY PROFILE ==================== */}
       {showProfileModal && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 print:hidden">
           <div className="bg-white rounded-2xl w-full max-w-md p-6 shadow-xl space-y-4">
@@ -3855,7 +3802,6 @@ ${rows}
         </div>
       )}
 
-      {/* ==================== MODAL 2: EMERGENCY DOCTOR SOS ==================== */}
       {showSosModal && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 print:hidden">
           <div className="bg-white rounded-2xl w-full max-w-sm p-6 shadow-xl text-center space-y-4">
@@ -3891,7 +3837,6 @@ ${rows}
         </div>
       )}
 
-      {/* ==================== MODAL 3: FEVER CARE GUIDE REPORT ==================== */}
       {showCareGuide && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 print:hidden">
           <div className="bg-white rounded-2xl w-full max-w-xl p-5 shadow-2xl space-y-4">
@@ -3937,7 +3882,6 @@ ${rows}
         </div>
       )}
 
-      {/* ==================== MODAL 4: FULL-SCREEN PHOTO LIGHTBOX ==================== */}
       {selectedMemory && (
         <div
           onClick={() => setSelectedMemory(null)}
@@ -3968,7 +3912,6 @@ ${rows}
         </div>
       )}
 
-      {/* ==================== MODAL 5: LIVE CAMERA CAPTURE ==================== */}
       {cameraOpen && (
         <div className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 print:hidden">
           <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl">
