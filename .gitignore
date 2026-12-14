@@ -1,0 +1,7 @@
+node_modules/
+kiddocare-client/node_modules/
+kiddocare-server/node_modules/
+kiddocare-client/dist/
+.env
+kiddocare-server/.env
+.DS_Store
