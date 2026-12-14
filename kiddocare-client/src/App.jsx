@@ -13,7 +13,7 @@ const AUTH_KEY = 'kiddocare_parent_user_v1';
 const DATA_KEY = 'kiddocare_dashboard_data_v1';
 const SYNC_TARGET_KEY = 'kiddocare_next_sync_at_v1';
 const AUTOPILOT_KEY = 'kiddocare_autopilot_v1';
-const API_URL = 'https://<your-render-service>.onrender.com/api';
+const API_URL = 'https://kiddocare-app.onrender.com/api';
 
 const ALL_STANDARDS = [
   'Nursery',
